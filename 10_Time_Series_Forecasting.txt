@@ -1,0 +1,69 @@
+PRACTICAL 10: TIME SERIES ANALYSIS AND FORECASTING
+Dataset: Example monthly sales time series (generated for practice)
+Install: pip install pandas numpy matplotlib statsmodels
+
+STEP 1 - Import libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+
+STEP 2 - Create a monthly time series dataset
+# Replace this sample series with an actual monthly dataset if supplied.
+dates = pd.date_range(start="2020-01-01", periods=48, freq="MS")
+np.random.seed(42)
+trend = np.arange(48) * 2
+seasonal = 15 * np.sin(2 * np.pi * np.arange(48) / 12)
+noise = np.random.normal(0, 4, 48)
+sales = 100 + trend + seasonal + noise
+
+df = pd.DataFrame({"Date": dates, "Sales": sales})
+df.set_index("Date", inplace=True)
+print(df.head())
+
+STEP 3 - Plot the time series
+df["Sales"].plot(figsize=(9, 4), title="Monthly Sales")
+plt.xlabel("Month")
+plt.ylabel("Sales")
+plt.grid(True)
+plt.show()
+
+STEP 4 - Split into training and testing data
+# Keep the final 12 months for testing.
+train = df["Sales"].iloc[:-12]
+test = df["Sales"].iloc[-12:]
+
+STEP 5 - Build and fit the forecasting model
+# Holt-Winters captures trend and yearly seasonality.
+model = ExponentialSmoothing(
+    train,
+    trend="add",
+    seasonal="add",
+    seasonal_periods=12
+)
+fit = model.fit()
+
+STEP 6 - Forecast the next 12 months
+forecast = fit.forecast(12)
+print("Forecast:\n", forecast)
+
+STEP 7 - Evaluate forecast accuracy
+mae = np.mean(np.abs(test.values - forecast.values))
+mse = np.mean((test.values - forecast.values) ** 2)
+rmse = np.sqrt(mse)
+print("MAE:", mae)
+print("MSE:", mse)
+print("RMSE:", rmse)
+
+STEP 8 - Plot actual and forecast values
+plt.figure(figsize=(9, 4))
+plt.plot(train.index, train, label="Training Data")
+plt.plot(test.index, test, label="Actual Test Data")
+plt.plot(forecast.index, forecast, label="Forecast")
+plt.title("Monthly Sales Forecast")
+plt.xlabel("Date")
+plt.ylabel("Sales")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()

@@ -1,0 +1,85 @@
+PRACTICAL 2: EXPLORATORY DATA ANALYSIS (EDA)
+Dataset: Titanic sample dataset from Seaborn
+Install: pip install pandas numpy matplotlib seaborn
+
+STEP 1 - Import libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+STEP 2 - Load and inspect the dataset
+df = sns.load_dataset("titanic")
+print("Shape:", df.shape)
+print(df.head())
+df.info()
+
+STEP 3 - Calculate summary statistics
+print(df.describe())
+print("Mean Age:", df["age"].mean())
+print("Median Age:", df["age"].median())
+print("Mode Age:", df["age"].mode()[0])
+print("Standard Deviation:", df["age"].std())
+print("Variance:", df["age"].var())
+print("Skewness:", df["age"].skew())
+print("Kurtosis:", df["age"].kurt())
+print("\nPassenger class counts:\n", df["class"].value_counts(dropna=False))
+
+STEP 4 - Visualize missing values
+plt.figure(figsize=(8, 4))
+sns.heatmap(df.isnull(), cbar=False)
+plt.title("Missing Value Map")
+plt.tight_layout()
+plt.show()
+
+STEP 5 - Univariate analysis: histogram and count plot
+plt.figure(figsize=(6, 4))
+sns.histplot(df["age"].dropna(), kde=True, bins=20)
+plt.title("Distribution of Age")
+plt.xlabel("Age")
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(6, 4))
+sns.countplot(x="class", data=df)
+plt.title("Passenger Count by Class")
+plt.tight_layout()
+plt.show()
+
+STEP 6 - Detect outliers using a box plot
+plt.figure(figsize=(6, 4))
+sns.boxplot(y=df["fare"])
+plt.title("Fare Outlier Detection")
+plt.tight_layout()
+plt.show()
+
+STEP 7 - Bivariate analysis
+plt.figure(figsize=(6, 4))
+sns.scatterplot(x="age", y="fare", hue="survived", data=df)
+plt.title("Age vs Fare by Survival")
+plt.tight_layout()
+plt.show()
+
+survival_rate = df.groupby("class", observed=False)["survived"].mean()
+survival_rate.plot(kind="bar")
+plt.title("Survival Rate by Passenger Class")
+plt.ylabel("Survival Rate")
+plt.tight_layout()
+plt.show()
+
+STEP 8 - Multivariate analysis
+numeric_df = df.select_dtypes(include=[np.number])
+plt.figure(figsize=(7, 5))
+sns.heatmap(numeric_df.corr(), annot=True, cmap="coolwarm", fmt=".2f")
+plt.title("Correlation Heatmap")
+plt.tight_layout()
+plt.show()
+
+STEP 9 - Pair plot
+columns = ["survived", "age", "fare", "sibsp", "parch"]
+sns.pairplot(df[columns].dropna(), hue="survived")
+plt.show()
+
+STEP 10 - Review findings
+# Examine distributions, missing values, outliers and relationships
+# from the statistics and plots displayed above.

@@ -1,0 +1,62 @@
+PRACTICAL 5: DECISION TREE AND RANDOM FOREST
+Dataset: Built-in Wine dataset
+Install: pip install numpy pandas matplotlib scikit-learn
+
+STEP 1 - Import libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+STEP 2 - Load the dataset
+data = load_wine()
+X = data.data
+y = data.target
+print("Features:", X.shape)
+print("Classes:", data.target_names)
+
+STEP 3 - Split into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+STEP 4 - Create and train both models
+dt = DecisionTreeClassifier(random_state=42)
+dt.fit(X_train, y_train)
+
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+
+STEP 5 - Predict and compare evaluation metrics
+for name, model in [("Decision Tree", dt), ("Random Forest", rf)]:
+    y_pred = model.predict(X_test)
+    print("\n", name)
+    print("Accuracy :", accuracy_score(y_test, y_pred))
+    print("Precision:", precision_score(y_test, y_pred, average="macro"))
+    print("Recall   :", recall_score(y_test, y_pred, average="macro"))
+    print("F1-score :", f1_score(y_test, y_pred, average="macro"))
+
+STEP 6 - Plot Random Forest feature importance
+importance = pd.Series(
+    rf.feature_importances_, index=data.feature_names
+)
+importance.nlargest(10).sort_values().plot(kind="barh")
+plt.xlabel("Importance")
+plt.title("Top 10 Features - Random Forest")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+STEP 7 - Visualize the Decision Tree
+plt.figure(figsize=(18, 9))
+plot_tree(
+    dt, feature_names=data.feature_names,
+    class_names=data.target_names,
+    filled=True, rounded=True, fontsize=7
+)
+plt.title("Decision Tree Visualization")
+plt.show()
