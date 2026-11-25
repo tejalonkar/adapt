@@ -1,0 +1,40 @@
+PRACTICAL 5 - DECISION TREE AND RANDOM FOREST
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+# Load dataset
+data = load_wine()
+X = data.data
+y = data.target
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# Train Decision Tree
+dt = DecisionTreeClassifier(random_state=42)
+dt.fit(X_train, y_train)
+
+# Train Random Forest
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+
+# Compare models
+for name, model in [("Decision Tree", dt), ("Random Forest", rf)]:
+    pred = model.predict(X_test)
+    print("\n", name)
+    print("Accuracy:", accuracy_score(y_test, pred))
+    print("Precision:", precision_score(y_test, pred, average="macro"))
+    print("Recall:", recall_score(y_test, pred, average="macro"))
+    print("F1 Score:", f1_score(y_test, pred, average="macro"))
+
+# Plot feature importance
+importance = pd.Series(rf.feature_importances_, index=data.feature_names)
+importance.nlargest(10).sort_values().plot(kind="barh")
+plt.show()

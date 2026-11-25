@@ -1,0 +1,51 @@
+PRACTICAL 2 - EXPLORATORY DATA ANALYSIS (EDA)
+# Dataset: Titanic sample dataset
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load and inspect dataset
+df = sns.load_dataset("titanic")
+print(df.head())
+print(df.info())
+print(df.describe())
+
+# Summary statistics
+print("Mean:", df["age"].mean())
+print("Median:", df["age"].median())
+print("Mode:", df["age"].mode()[0])
+print("Standard Deviation:", df["age"].std())
+print("Variance:", df["age"].var())
+print("Skewness:", df["age"].skew())
+print("Kurtosis:", df["age"].kurt())
+
+# Missing values heatmap
+sns.heatmap(df.isnull(), cbar=False)
+plt.show()
+
+# Histogram
+sns.histplot(df["age"].dropna(), kde=True)
+plt.show()
+
+# Count plot
+sns.countplot(x="class", data=df)
+plt.show()
+
+# Boxplot
+sns.boxplot(y=df["fare"])
+plt.show()
+
+# Scatter plot
+sns.scatterplot(x="age", y="fare", hue="survived", data=df)
+plt.show()
+
+# Correlation heatmap
+numeric = df.select_dtypes(include=[np.number])
+sns.heatmap(numeric.corr(), annot=True)
+plt.show()
+
+# Pair plot
+sns.pairplot(df[["survived", "age", "fare"]].dropna(), hue="survived")
+plt.show()

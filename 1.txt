@@ -1,0 +1,46 @@
+PRACTICAL 1 - DATA CLEANING AND PREPROCESSING
+# Dataset: employee_raw_data.xlsx
+
+import pandas as pd
+import numpy as np
+
+# Load and inspect dataset
+df = pd.read_excel("employee_raw_data.xlsx", sheet_name="Employees")
+print(df.head())
+print(df.info())
+print(df.isnull().sum())
+
+# Remove duplicates
+df = df.drop_duplicates()
+
+# Handle missing values
+df["Salary"] = pd.to_numeric(df["Salary"], errors="coerce")
+df["Age"] = df["Age"].fillna(df["Age"].median())
+df["Salary"] = df["Salary"].fillna(df["Salary"].median())
+df["Gender"] = df["Gender"].fillna(df["Gender"].mode()[0])
+df["Department"] = df["Department"].fillna(df["Department"].mode()[0])
+
+# Standardize text
+df["Name"] = df["Name"].str.strip()
+df["Gender"] = df["Gender"].str.strip().str.upper()
+df["Gender"] = df["Gender"].replace({"M": "MALE", "F": "FEMALE"})
+df["Department"] = df["Department"].str.strip().str.upper()
+
+# Convert date
+df["JoiningDate"] = pd.to_datetime(df["JoiningDate"], errors="coerce")
+
+# Detect and cap outliers using IQR
+Q1 = df["Age"].quantile(0.25)
+Q3 = df["Age"].quantile(0.75)
+IQR = Q3 - Q1
+df["Age"] = np.clip(df["Age"], Q1 - 1.5 * IQR, Q3 + 1.5 * IQR)
+
+# Encode categorical columns
+df = pd.get_dummies(df, columns=["Gender", "Department"], drop_first=True)
+
+# Normalize Salary
+df["Salary"] = (df["Salary"] - df["Salary"].min()) / (df["Salary"].max() - df["Salary"].min())
+
+# Display and save cleaned data
+print(df.head())
+df.to_csv("employee_cleaned.csv", index=False)
