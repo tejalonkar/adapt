@@ -1,26 +1,57 @@
-PRACTICAL 6 - K-MEANS CLUSTERING
+PRACTICAL 6 – 8 QUEENS PROBLEM
+Algorithm: Backtracking
 
-import matplotlib.pyplot as plt
-from sklearn.datasets import load_iris
-from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
+ALGORITHM
+1. Start with an empty 8 x 8 chessboard.
+2. Place one queen in the current row.
+3. Check that no earlier queen is in the same column or diagonal.
+4. If the position is safe, move to the next row.
+5. If no position works, remove the queen and try another column.
+6. When all 8 rows are filled, one solution is found.
 
-# Load dataset
-iris = load_iris()
-X = iris.data
+PYTHON CODE
+# Practical 6: 8 Queens Problem
 
-# Standardize features
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)
+N = 8
+solutions = 0
+first_solution = None
 
-# Apply K-Means clustering
-kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
-clusters = kmeans.fit_predict(X_scaled)
-print("Cluster Labels:", clusters)
+def is_safe(board, row, col):
+    for i in range(row):
+        if board[i] == col:         # Check same column
+            return False
 
-# Visualize clusters
-plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=clusters)
-plt.xlabel("Sepal Length")
-plt.ylabel("Sepal Width")
-plt.title("K-Means Clustering")
-plt.show()
+        if abs(board[i] - col) == abs(i - row):
+            return False            # Check diagonal
+
+    return True
+
+def solve(board, row):
+    global solutions, first_solution
+
+    if row == N:                    # All queens placed
+        solutions += 1
+        if first_solution is None:
+            first_solution = board[:]
+        return
+
+    for col in range(N):
+        if is_safe(board, row, col):
+            board[row] = col
+            solve(board, row + 1)
+            board[row] = -1         # Remove queen and backtrack
+
+board = [-1] * N
+solve(board, 0)
+
+print("First Solution:")
+for r in range(N):
+    print(" ".join("Q" if first_solution[r] == c else "."
+                   for c in range(N)))
+
+print("Total Solutions:", solutions)
+
+COMPLEXITY
+Time: O(N!) upper-bound search
+Space: O(N), excluding output storage
+Expected number of solutions for 8 queens: 92

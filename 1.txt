@@ -1,46 +1,43 @@
-PRACTICAL 1 - DATA CLEANING AND PREPROCESSING
-# Dataset: employee_raw_data.xlsx
+PRACTICAL 1 – LINEAR ALGORITHMS
+Algorithms: Linear Search, Find Largest, Sum of List
 
-import pandas as pd
-import numpy as np
+ALGORITHM
+1. Start with a list of numbers.
+2. Linear Search: check each element against the search key; return its index if found, otherwise -1.
+3. Largest: assume the first element is largest and update it whenever a bigger value is found.
+4. Sum: add every element to a running total.
+5. Display the results.
 
-# Load and inspect dataset
-df = pd.read_excel("employee_raw_data.xlsx", sheet_name="Employees")
-print(df.head())
-print(df.info())
-print(df.isnull().sum())
+PYTHON CODE
+# Practical 1: Linear Algorithms
 
-# Remove duplicates
-df = df.drop_duplicates()
+def linear_search(arr, key):
+    for i in range(len(arr)):       # Check each element
+        if arr[i] == key:
+            return i
+    return -1                       # Element not found
 
-# Handle missing values
-df["Salary"] = pd.to_numeric(df["Salary"], errors="coerce")
-df["Age"] = df["Age"].fillna(df["Age"].median())
-df["Salary"] = df["Salary"].fillna(df["Salary"].median())
-df["Gender"] = df["Gender"].fillna(df["Gender"].mode()[0])
-df["Department"] = df["Department"].fillna(df["Department"].mode()[0])
+def largest(arr):
+    big = arr[0]                    # Assume first element is largest
+    for x in arr:
+        if x > big:
+            big = x
+    return big
 
-# Standardize text
-df["Name"] = df["Name"].str.strip()
-df["Gender"] = df["Gender"].str.strip().str.upper()
-df["Gender"] = df["Gender"].replace({"M": "MALE", "F": "FEMALE"})
-df["Department"] = df["Department"].str.strip().str.upper()
+def find_sum(arr):
+    total = 0
+    for x in arr:
+        total += x                  # Add current element
+    return total
 
-# Convert date
-df["JoiningDate"] = pd.to_datetime(df["JoiningDate"], errors="coerce")
+arr = [34, 7, 23, 32, 5, 62, 14]
 
-# Detect and cap outliers using IQR
-Q1 = df["Age"].quantile(0.25)
-Q3 = df["Age"].quantile(0.75)
-IQR = Q3 - Q1
-df["Age"] = np.clip(df["Age"], Q1 - 1.5 * IQR, Q3 + 1.5 * IQR)
+print("List:", arr)
+print("Search 23:", linear_search(arr, 23))
+print("Largest:", largest(arr))
+print("Sum:", find_sum(arr))
 
-# Encode categorical columns
-df = pd.get_dummies(df, columns=["Gender", "Department"], drop_first=True)
-
-# Normalize Salary
-df["Salary"] = (df["Salary"] - df["Salary"].min()) / (df["Salary"].max() - df["Salary"].min())
-
-# Display and save cleaned data
-print(df.head())
-df.to_csv("employee_cleaned.csv", index=False)
+COMPLEXITY
+Linear Search: Time O(n), Space O(1)
+Largest: Time O(n), Space O(1)
+Sum: Time O(n), Space O(1)

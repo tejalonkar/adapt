@@ -1,40 +1,94 @@
-PRACTICAL 5 - DECISION TREE AND RANDOM FOREST
+PRACTICAL 5 – 0/1 KNAPSACK AND GRAPH COLORING
 
-import pandas as pd
-import matplotlib.pyplot as plt
-from sklearn.datasets import load_wine
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+PART A – 0/1 KNAPSACK
+Algorithm: Dynamic Programming
 
-# Load dataset
-data = load_wine()
-X = data.data
-y = data.target
+ALGORITHM
+1. Create a DP table with rows for items and columns for capacities.
+2. For each item, check whether its weight fits the current capacity.
+3. If it fits, choose the greater value between including and excluding the item.
+4. If it does not fit, copy the value from the previous row.
+5. The last table cell contains the maximum profit.
 
-# Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y)
+PYTHON CODE
+# Practical 5A: 0/1 Knapsack
 
-# Train Decision Tree
-dt = DecisionTreeClassifier(random_state=42)
-dt.fit(X_train, y_train)
+def knapsack(W, wt, val, n):
+    dp = [[0] * (W + 1) for _ in range(n + 1)]
 
-# Train Random Forest
-rf = RandomForestClassifier(n_estimators=100, random_state=42)
-rf.fit(X_train, y_train)
+    for i in range(1, n + 1):
+        for w in range(1, W + 1):
+            if wt[i - 1] <= w:
+                # Choose the option with maximum profit
+                dp[i][w] = max(
+                    val[i - 1] + dp[i - 1][w - wt[i - 1]],
+                    dp[i - 1][w]
+                )
+            else:
+                dp[i][w] = dp[i - 1][w]
 
-# Compare models
-for name, model in [("Decision Tree", dt), ("Random Forest", rf)]:
-    pred = model.predict(X_test)
-    print("\n", name)
-    print("Accuracy:", accuracy_score(y_test, pred))
-    print("Precision:", precision_score(y_test, pred, average="macro"))
-    print("Recall:", recall_score(y_test, pred, average="macro"))
-    print("F1 Score:", f1_score(y_test, pred, average="macro"))
+    return dp[n][W]
 
-# Plot feature importance
-importance = pd.Series(rf.feature_importances_, index=data.feature_names)
-importance.nlargest(10).sort_values().plot(kind="barh")
-plt.show()
+val = [60, 100, 120]
+wt = [10, 20, 30]
+W = 50
+
+print("Maximum Profit:", knapsack(W, wt, val, len(val)))
+
+COMPLEXITY
+Time: O(nW)
+Space: O(nW)
+
+
+PART B – GRAPH COLORING
+Algorithm: Backtracking
+
+ALGORITHM
+1. Represent the graph using an adjacency matrix.
+2. Assign a color to the current vertex.
+3. Check that no adjacent vertex has the same color.
+4. If the color is safe, move to the next vertex.
+5. If no color works, remove the previous assignment and backtrack.
+
+PYTHON CODE
+# Practical 5B: Graph Coloring
+
+def is_safe(graph, color, v, c):
+    for i in range(len(graph)):
+        if graph[v][i] == 1 and color[i] == c:
+            return False
+    return True
+
+def graph_coloring(graph, m, color, v):
+    if v == len(graph):             # All vertices colored
+        return True
+
+    for c in range(1, m + 1):
+        if is_safe(graph, color, v, c):
+            color[v] = c            # Assign a color
+
+            if graph_coloring(graph, m, color, v + 1):
+                return True
+
+            color[v] = 0             # Backtrack
+
+    return False
+
+graph = [
+    [0, 1, 1, 1],
+    [1, 0, 1, 0],
+    [1, 1, 0, 1],
+    [1, 0, 1, 0]
+]
+
+m = 3
+color = [0] * len(graph)
+
+if graph_coloring(graph, m, color, 0):
+    print("Colors:", color)
+else:
+    print("Coloring not possible")
+
+COMPLEXITY
+Time: O(m^n) worst case
+Space: O(n)

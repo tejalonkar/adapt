@@ -1,51 +1,40 @@
-PRACTICAL 2 - EXPLORATORY DATA ANALYSIS (EDA)
-# Dataset: Titanic sample dataset
+PRACTICAL 2 – TOWER OF HANOI
+Algorithm: Recursion
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
+ALGORITHM
+1. If there is only one disk, move it directly from source to destination.
+2. Move n-1 disks from source to auxiliary using destination.
+3. Move the largest disk from source to destination.
+4. Move n-1 disks from auxiliary to destination using source.
+5. Repeat until all disks are moved.
 
-# Load and inspect dataset
-df = sns.load_dataset("titanic")
-print(df.head())
-print(df.info())
-print(df.describe())
+PYTHON CODE
+# Practical 2: Tower of Hanoi
 
-# Summary statistics
-print("Mean:", df["age"].mean())
-print("Median:", df["age"].median())
-print("Mode:", df["age"].mode()[0])
-print("Standard Deviation:", df["age"].std())
-print("Variance:", df["age"].var())
-print("Skewness:", df["age"].skew())
-print("Kurtosis:", df["age"].kurt())
+moves = 0
 
-# Missing values heatmap
-sns.heatmap(df.isnull(), cbar=False)
-plt.show()
+def hanoi(n, source, auxiliary, destination):
+    global moves
 
-# Histogram
-sns.histplot(df["age"].dropna(), kde=True)
-plt.show()
+    if n == 1:                      # Base condition
+        moves += 1
+        print(source, "->", destination)
+        return
 
-# Count plot
-sns.countplot(x="class", data=df)
-plt.show()
+    hanoi(n - 1, source, destination, auxiliary)
 
-# Boxplot
-sns.boxplot(y=df["fare"])
-plt.show()
+    moves += 1
+    print(source, "->", destination) # Move largest disk
 
-# Scatter plot
-sns.scatterplot(x="age", y="fare", hue="survived", data=df)
-plt.show()
+    hanoi(n - 1, auxiliary, source, destination)
 
-# Correlation heatmap
-numeric = df.select_dtypes(include=[np.number])
-sns.heatmap(numeric.corr(), annot=True)
-plt.show()
+n = 3
+hanoi(n, 'A', 'B', 'C')
 
-# Pair plot
-sns.pairplot(df[["survived", "age", "fare"]].dropna(), hue="survived")
-plt.show()
+print("Total moves:", moves)
+print("Expected moves:", 2**n - 1)
+
+COMPLEXITY
+Time: O(2^n)
+Space: O(n)
+Minimum moves: 2^n - 1
