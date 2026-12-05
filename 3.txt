@@ -1,87 +1,69 @@
-PRACTICAL 3 – BINARY SEARCH, MERGE SORT AND QUICK SORT
-Algorithm: Divide and Conquer
+PRACTICAL 3 – DATA PREPROCESSING USING PYTHON
+Aim: Handle missing values, duplicates, encoding, normalization and standardization.
 
-ALGORITHM – BINARY SEARCH
-1. The list must be sorted.
-2. Find the middle element.
-3. If it matches the key, return its index.
-4. If the key is smaller, continue in the left half; otherwise continue in the right half.
-5. Return -1 if the key is not found.
+PROCEDURE
+1. Install Pandas, NumPy and Scikit-learn.
+2. Import the required libraries.
+3. Create a dataset with numerical and categorical values.
+4. Check missing values.
+5. Fill numerical missing values with mean.
+6. Fill categorical missing values with mode.
+7. Remove duplicate records.
+8. Encode categorical columns.
+9. Apply Min-Max Normalization.
+10. Apply Standardization.
+11. Display the processed dataset.
 
-ALGORITHM – MERGE SORT
-1. Divide the list into two halves.
-2. Recursively sort both halves.
-3. Merge the two sorted halves.
-4. Continue until the complete list is sorted.
+STEP 1 – INSTALL
+py -m pip install pandas numpy scikit-learn
 
-ALGORITHM – QUICK SORT
-1. Select the last element as pivot.
-2. Put elements smaller than or equal to the pivot on the left.
-3. Put larger elements on the right.
-4. Recursively sort both sides.
+STEP 2 – CODE
 
-PYTHON CODE
-# Practical 3: Searching and Sorting
+# Import libraries
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler, StandardScaler
 
-def binary_search(arr, key):
-    low, high = 0, len(arr) - 1
+# Create sample dataset
+data = {
+    'Age': [22, 25, np.nan, 28, 30, 25, 35],
+    'Department': ['IT', 'HR', 'IT', 'Sales', 'HR', 'HR', None],
+    'Salary': [30000, 35000, 40000, np.nan, 50000, 35000, 60000],
+    'Gender': ['Male', 'Female', 'Male', 'Female', 'Male', 'Female', 'Female']
+}
+df = pd.DataFrame(data)
 
-    while low <= high:
-        mid = (low + high) // 2
+# Display original data and missing values
+print(df)
+print(df.isnull().sum())
 
-        if arr[mid] == key:
-            return mid
-        elif key < arr[mid]:
-            high = mid - 1
-        else:
-            low = mid + 1
+# Fill missing numerical values using mean
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
 
-    return -1
+# Fill missing department using mode
+df['Department'] = df['Department'].fillna(df['Department'].mode()[0])
 
-def merge_sort(arr):
-    if len(arr) <= 1:               # Base condition
-        return arr
+# Remove duplicate records
+df = df.drop_duplicates()
 
-    mid = len(arr) // 2
-    left = merge_sort(arr[:mid])    # Sort left half
-    right = merge_sort(arr[mid:])   # Sort right half
+# Encode categorical columns
+le = LabelEncoder()
+df['Department_Encoded'] = le.fit_transform(df['Department'])
+df['Gender_Encoded'] = le.fit_transform(df['Gender'])
 
-    result = []
-    i = j = 0
+# Apply Min-Max normalization
+minmax = MinMaxScaler()
+df[['Age_Normalized', 'Salary_Normalized']] = minmax.fit_transform(
+    df[['Age', 'Salary']]
+)
 
-    while i < len(left) and j < len(right):
-        if left[i] <= right[j]:
-            result.append(left[i])
-            i += 1
-        else:
-            result.append(right[j])
-            j += 1
+# Apply standardization
+scaler = StandardScaler()
+df[['Age_Standardized', 'Salary_Standardized']] = scaler.fit_transform(
+    df[['Age', 'Salary']]
+)
 
-    result += left[i:]              # Add remaining elements
-    result += right[j:]
-    return result
-
-def quick_sort(arr):
-    if len(arr) <= 1:
-        return arr
-
-    pivot = arr[-1]                 # Select last element
-    left = [x for x in arr[:-1] if x <= pivot]
-    right = [x for x in arr[:-1] if x > pivot]
-
-    return quick_sort(left) + [pivot] + quick_sort(right)
-
-arr = [38, 27, 43, 3, 9, 82, 10]
-
-print("Original:", arr)
-print("Merge Sort:", merge_sort(arr))
-print("Quick Sort:", quick_sort(arr))
-
-sorted_arr = merge_sort(arr)
-print("Search 43:", binary_search(sorted_arr, 43))
-print("Search 15:", binary_search(sorted_arr, 15))
-
-COMPLEXITY
-Binary Search: O(log n)
-Merge Sort: O(n log n)
-Quick Sort: Average O(n log n), Worst O(n^2)
+# Display final processed dataset
+print(df)
+print(df.isnull().sum())

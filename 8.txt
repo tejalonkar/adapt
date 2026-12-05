@@ -1,128 +1,136 @@
-PRACTICAL 8 – MINIMUM COST SPANNING TREE
-Algorithms: Kruskal's Algorithm and Prim's Algorithm
-Both use the Greedy technique.
+PRACTICAL 8 – CUSTOMER SEGMENTATION USING K-MEANS
+Aim: Mine a real-world customer dataset and create a report and interactive dashboard.
 
-PART A – KRUSKAL'S ALGORITHM
+PROCEDURE
+1. Create Customer_Mining with data, programs and output folders.
+2. Download Mall_Customers.csv and save it in data.
+3. Install Pandas, NumPy, Matplotlib, Scikit-learn and Streamlit.
+4. Create mining.py inside programs.
+5. Load the dataset, remove missing values and duplicates.
+6. Select Annual Income and Spending Score.
+7. Scale the selected features and apply K-Means with 5 clusters.
+8. Save clustered data, graph and report in output.
+9. Create dashboard.py in the main folder.
+10. Run the mining program and Streamlit dashboard.
 
-ALGORITHM
-1. Sort all graph edges by increasing weight.
-2. Initially, place each vertex in a separate set.
-3. Pick the smallest edge.
-4. Add it only if it does not form a cycle.
-5. Join the sets of its two vertices.
-6. Stop when the MST has V-1 edges.
+FOLDER STRUCTURE
+Customer_Mining/
+|-- data/Mall_Customers.csv
+|-- programs/mining.py
+|-- output/customer_clusters.csv
+|-- output/cluster_plot.png
+|-- output/report.txt
+|-- dashboard.py
 
-PYTHON CODE
-# Practical 8A: Kruskal's Algorithm
+STEP 1 – INSTALL
+py -m pip install pandas numpy matplotlib scikit-learn streamlit
 
-def find(parent, i):
-    if parent[i] != i:
-        parent[i] = find(parent, parent[i])
-    return parent[i]
+STEP 2 – mining.py
+Save inside the programs folder.
 
-def union(parent, rank, x, y):
-    x = find(parent, x)
-    y = find(parent, y)
+# Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
 
-    if rank[x] < rank[y]:
-        parent[x] = y
-    elif rank[x] > rank[y]:
-        parent[y] = x
-    else:
-        parent[y] = x
-        rank[x] += 1
+# Create output folder if it does not exist
+os.makedirs("output", exist_ok=True)
 
-def kruskal(n, edges):
-    edges.sort(key=lambda x: x[2])  # Sort edges by weight
+# Load customer dataset
+df = pd.read_csv("data/Mall_Customers.csv")
+print(df.head())
 
-    parent = list(range(n))
-    rank = [0] * n
-    mst = []
-    cost = 0
+# Remove missing and duplicate records
+df = df.dropna().drop_duplicates()
 
-    for u, v, w in edges:
-        if find(parent, u) != find(parent, v):
-            union(parent, rank, u, v)
-            mst.append((u, v, w))
-            cost += w
+# Select income and spending score features
+X = df[["Annual Income (k$)", "Spending Score (1-100)"]]
 
-            if len(mst) == n - 1:
-                break
+# Scale selected features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
 
-    return mst, cost
+# Apply K-Means clustering
+model = KMeans(n_clusters=5, random_state=42, n_init=10)
+df["Cluster"] = model.fit_predict(X_scaled)
 
-n = 5
-edges = [
-    (0, 1, 2), (0, 3, 6), (1, 2, 3),
-    (1, 3, 8), (1, 4, 5), (2, 4, 7),
-    (3, 4, 9)
-]
+# Save customer records with cluster labels
+df.to_csv("output/customer_clusters.csv", index=False)
 
-mst, cost = kruskal(n, edges)
-print("Kruskal MST:", mst)
-print("Minimum Cost:", cost)
+# Plot customer groups
+plt.figure(figsize=(8, 5))
+plt.scatter(
+    df["Annual Income (k$)"],
+    df["Spending Score (1-100)"],
+    c=df["Cluster"],
+    cmap="viridis"
+)
+plt.xlabel("Annual Income")
+plt.ylabel("Spending Score")
+plt.title("Customer Segmentation")
+plt.savefig("output/cluster_plot.png")
+plt.show()
 
-COMPLEXITY
-Time: O(E log E)
+# Calculate clustering quality score
+score = silhouette_score(X_scaled, df["Cluster"])
+print("Silhouette Score:", score)
+
+# Create a text report with customer counts
+report = df.groupby("Cluster").size()
+with open("output/report.txt", "w") as file:
+    file.write("Customer Segmentation Report\\n")
+    file.write(str(report))
+    file.write(f"\\nSilhouette Score: {score}")
+
+print("Mining Completed Successfully")
 
 
-PART B – PRIM'S ALGORITHM
+STEP 3 – dashboard.py
+Save inside the main Customer_Mining folder.
 
-ALGORITHM
-1. Start from vertex 0.
-2. Select the minimum-weight unvisited vertex.
-3. Add it to the MST.
-4. Update the weights of its adjacent unvisited vertices.
-5. Repeat until all vertices are included.
+# Import dashboard libraries
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
 
-PYTHON CODE
-# Practical 8B: Prim's Algorithm
+# Set dashboard title
+st.title("Customer Segmentation Dashboard")
 
-def prim(graph):
-    n = len(graph)
-    INF = float('inf')
+# Load clustered customer data
+df = pd.read_csv("output/customer_clusters.csv")
 
-    key = [INF] * n
-    parent = [-1] * n
-    visited = [False] * n
+# Display customer data and total count
+st.subheader("Customer Data")
+st.dataframe(df)
+st.metric("Total Customers", len(df))
 
-    key[0] = 0
+# Display number of customers in each cluster
+st.subheader("Customers in Each Cluster")
+st.bar_chart(df["Cluster"].value_counts().sort_index())
 
-    for _ in range(n):
-        # Find minimum-weight unvisited vertex
-        u = min((key[i], i) for i in range(n)
-                if not visited[i])[1]
+# Display customer segmentation scatter plot
+st.subheader("Customer Segmentation")
+fig, ax = plt.subplots()
+ax.scatter(
+    df["Annual Income (k$)"],
+    df["Spending Score (1-100)"],
+    c=df["Cluster"],
+    cmap="viridis"
+)
+ax.set_xlabel("Annual Income")
+ax.set_ylabel("Spending Score")
+ax.set_title("Customer Clusters")
+st.pyplot(fig)
 
-        visited[u] = True
+# Display cluster report
+st.subheader("Cluster Report")
+st.write(df.groupby("Cluster").size())
 
-        for v in range(n):
-            if graph[u][v] > 0 and not visited[v]:
-                if graph[u][v] < key[v]:
-                    key[v] = graph[u][v]
-                    parent[v] = u
+STEP 4 – RUN
+Run commands from the main Customer_Mining folder:
 
-    mst = [(parent[v], v, graph[parent[v]][v])
-           for v in range(1, n)]
-
-    return mst, sum(edge[2] for edge in mst)
-
-n = 5
-edges = [
-    (0, 1, 2), (0, 3, 6), (1, 2, 3),
-    (1, 3, 8), (1, 4, 5), (2, 4, 7),
-    (3, 4, 9)
-]
-
-graph = [[0] * n for _ in range(n)]
-
-for u, v, w in edges:
-    graph[u][v] = w
-    graph[v][u] = w
-
-mst, cost = prim(graph)
-print("Prim MST:", mst)
-print("Minimum Cost:", cost)
-
-COMPLEXITY
-Prim with adjacency matrix: O(V^2)
-Expected minimum cost for both algorithms: 16
+py programs/mining.py
+py -m streamlit run dashboard.py
